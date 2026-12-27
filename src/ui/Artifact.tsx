@@ -51,7 +51,8 @@ export function ArtifactPage({ catalog, id }: { catalog: Catalog, id: string }) 
   const examples = isPlugin ? extractExamples(artifact.body) : null
   return (
     <div class="artifact">
-      <span class="type">{artifact.type}</span>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="#/search">Catalog</a> / {artifact.name}</nav>
+      <span class={`type kind-${artifact.type}`}>{artifact.type}</span>
       <h1 ref={title} tabIndex={-1}>{artifact.displayName ?? artifact.name}</h1>
       {artifact.description && <p class="lead">{artifact.description}</p>}
       <p class="origin">
@@ -75,9 +76,12 @@ export function ArtifactPage({ catalog, id }: { catalog: Catalog, id: string }) 
       {components.length > 0 && (
         <section aria-labelledby="components">
           <h2 id="components">Components</h2>
-          <ul>
+          <ul class="components">
             {components.map((item) => (
-              <li><span class="type">{item.type}</span> <a href={linkTo(item)}>{item.name}</a>{item.description && `: ${item.description}`}</li>
+              <li>
+                <span class={`type kind-${item.type}`}>{item.type}</span> <a href={linkTo(item)}>{item.name}</a>
+                {item.description && <p>{item.description}</p>}
+              </li>
             ))}
           </ul>
         </section>

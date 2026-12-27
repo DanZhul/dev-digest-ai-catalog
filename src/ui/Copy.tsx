@@ -8,7 +8,7 @@ export function CopyButton({ text, label, detail, done }: Props) {
   const copy = () => navigator.clipboard.writeText(text).then(() => setResult('copied'), () => setResult('failed'))
   return (
     <>
-      <button type="button" class="primary" aria-label={`${label} ${detail}`} onClick={copy}>{label}</button>
+      <button type="button" aria-label={`${label} ${detail}`} onClick={copy}>{label}</button>
       <span class="copied" role="status">
         {result === 'copied' && `Copied. ${done}`}
         {result === 'failed' && <>Copy it by hand: <code>{text}</code> {done}</>}

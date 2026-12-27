@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { connect, mockGitHub, TOKEN } from './helpers.ts'
+import { catalog, connect, mockGitHub, TOKEN } from './helpers.ts'
 
 const searchField = (page: Page) => page.getByRole('searchbox')
 const cards = (page: Page) => page.getByRole('article')
@@ -160,4 +160,13 @@ test('fits a phone 360 px wide', async ({ page }) => {
   await connect(page, '#/search?q=review')
   await expect(cards(page).first()).toBeVisible()
   expect(await overflow()).toBe(0)
+})
+
+test('a marketplace without plugins says so instead of "Nothing found"', async ({ page }) => {
+  const data = JSON.parse(catalog)
+  data.artifacts = data.artifacts.filter((a: { type: string }) => a.type === 'document')
+  await mockGitHub(page, { body: JSON.stringify(data) })
+  await connect(page)
+  await expect(page.getByText('There are no plugins yet.')).toBeVisible()
+  await expect(page.getByText('Nothing found')).toHaveCount(0)
 })

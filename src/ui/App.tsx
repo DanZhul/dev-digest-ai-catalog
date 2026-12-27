@@ -81,7 +81,9 @@ export function App() {
   return (
     <>
       <header class="top">
-        <a class="brand" href="#/search">{catalog?.marketplace.name ?? 'Marketplace catalog'}</a>
+        <a class="brand" href="#/search">
+          <span class="logo" aria-hidden="true">◆</span>Catalog{catalog && <span class="tag">{catalog.marketplace.name}</span>}
+        </a>
         {state.step !== 'connect' && <button type="button" class="quiet" onClick={disconnect}>Disconnect</button>}
       </header>
       <main>
