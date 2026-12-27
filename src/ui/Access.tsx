@@ -1,14 +1,18 @@
 import type { Artifact, Catalog } from '../catalog.ts'
+import { formatRoute } from '../links.ts'
 
 const Codes = ({ items }: { items: string[] }) => <>{items.map((item, i) => <>{i > 0 && ', '}<code>{item}</code></>)}</>
 
-function AccessList({ catalog, artifact }: { catalog: Catalog, artifact: Artifact }) {
+interface Props { catalog: Catalog, artifact: Artifact, incomplete: boolean }
+
+function AccessList({ catalog, artifact, incomplete }: Props) {
   const { hooks, scripts, mcpServers, allowedTools } = artifact.access
   const agents = artifact.type === 'agent' ? [artifact]
     : artifact.type === 'plugin' ? catalog.artifacts.filter((item) => item.type === 'agent' && item.plugin === artifact.plugin)
       : []
   if (!hooks.length && !scripts.length && !mcpServers.length && !allowedTools.length && !agents.length) {
-    return <p>Nothing found: no hooks, scripts, MCP servers, or tool permissions.</p>
+    if (incomplete) return null
+    return <p>{artifact.type === 'plugin' ? 'Nothing found:' : 'This component alone has'} no hooks, scripts, MCP servers, or tool permissions.</p>
   }
   return (
     <dl>
@@ -45,13 +49,22 @@ function AccessList({ catalog, artifact }: { catalog: Catalog, artifact: Artifac
 }
 
 export function Access({ catalog, artifact }: { catalog: Catalog, artifact: Artifact }) {
+  const plugin = catalog.artifacts.find((item) => item.type === 'plugin' && item.plugin === artifact.plugin)
+  const incomplete = artifact.warnings.length > 0 || (plugin?.warnings.length ?? 0) > 0
   return (
     <section aria-labelledby="access">
       <h2 id="access">What it can access</h2>
       {artifact.external
         ? <p>Unknown. Check the source.</p>
         : <>
-          <AccessList catalog={catalog} artifact={artifact} />
+          <AccessList catalog={catalog} artifact={artifact} incomplete={incomplete} />
+          {incomplete && <p class="error">This list may be incomplete: some files could not be read. Check the source.</p>}
+          {plugin && plugin !== artifact && (
+            <p>
+              Installing adds the whole plugin. See{' '}
+              <a href={formatRoute({ page: 'artifact', id: plugin.id })}>what the whole {plugin.name} plugin can access</a>.
+            </p>
+          )}
           <p class="hint">This list is generated automatically. It is not a security review.</p>
         </>}
     </section>

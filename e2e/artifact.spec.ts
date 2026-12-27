@@ -63,7 +63,22 @@ test('an agent with a tool list is shown as limited', async ({ page }) => {
 
 test('a component without special access says so', async ({ page }) => {
   await connect(page, address('command:dev-tools/changelog'))
-  await expect(page.getByRole('region', { name: 'What it can access' })).toContainText('Nothing found')
+  await expect(page.getByRole('region', { name: 'What it can access' })).toContainText('This component alone')
+  await page.getByRole('link', { name: 'what the whole dev-tools plugin can access' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'dev-tools' })).toBeVisible()
+})
+
+test('an unreadable file makes the access list incomplete, also for components', async ({ page }) => {
+  const data = JSON.parse(catalog)
+  data.artifacts.find((a: { id: string }) => a.id === 'plugin:broken-tools').warnings = ['.mcp.json: invalid JSON']
+  await mockGitHub(page, { body: JSON.stringify(data) })
+  await connect(page, address('plugin:broken-tools'))
+  const access = page.getByRole('region', { name: 'What it can access' })
+  await expect(access).toContainText('This list may be incomplete')
+  await expect(access).not.toContainText('Nothing found')
+  await page.goto(address('skill:broken-tools/broken'))
+  await expect(page.getByRole('heading', { level: 1, name: 'broken' })).toBeVisible()
+  await expect(access).toContainText('This list may be incomplete')
 })
 
 test('access of an external plugin is unknown', async ({ page }) => {

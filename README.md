@@ -34,7 +34,9 @@ Write everything in English. CI rejects Cyrillic text.
 Every push to `main` is tested and published. To roll back, publish an earlier commit:
 
 ```bash
-gh workflow run deploy.yml -R DanZhul/dev-digest-ai-catalog -f ref=<good-commit>
+gh workflow run deploy.yml -R DanZhul/dev-digest-ai-catalog -f ref=<full-commit-sha>
 ```
+
+Use the full 40-character SHA: `git rev-parse <commit>` prints it.
 
 The next push to `main` replaces the rollback, so also revert the bad commit in `main`.

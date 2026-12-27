@@ -57,6 +57,39 @@ test('ordinary object property names are ordinary words', () => {
   expect(createSearch([artifact('one', { body: 'the constructor' })])('constructor', null)).toHaveLength(1)
 })
 
+test.each([
+  'help me review code', 'can you help me with code review', 'How can I review my code before a PR', "'code review'",
+  "I'd like a tool that's good at reviewing code",
+])('%s ranks the skill above long texts', (query) => {
+  const chatter = 'Can you help me? How do I like what is good before that? Do it with a PR. Review the code of this tool.'
+  const find = createSearch([
+    ...loadFixture().artifacts,
+    artifact('landing-copy', { description: 'Help with landing pages', body: chatter.replace('Review the code', 'Write the text') }),
+    artifact('plan', { type: 'document', plugin: null, body: `${chatter} `.repeat(50) }),
+  ])
+  expect(find(query, null)[0].artifact.id).toBe(SKILL)
+})
+
+test('finds every long word with any single typo, and while it is typed', () => {
+  const words = ['deployment', 'documentation', 'security', 'performance', 'configuration', 'authentication', 'reviewing', 'testing']
+  const missed: string[] = []
+  for (const word of words) {
+    const find = createSearch([artifact('one', { body: `The ${word} guide` })])
+    const variants = new Set<string>()
+    for (let i = 0; i <= word.length; i++) {
+      variants.add(`${word.slice(0, i)}x${word.slice(i)}`)
+      if (i < word.length) variants.add(word.slice(0, i) + word.slice(i + 1)).add(`${word.slice(0, i)}x${word.slice(i + 1)}`)
+      if (i < word.length - 1) variants.add(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2))
+      if (i > 2) variants.add(word.slice(0, i))
+    }
+    for (const variant of variants) if (!find(variant, null).length) missed.push(variant)
+  }
+  expect(missed).toEqual([])
+})
+test('a typo is forgiven in another form of the word', () => {
+  expect(createSearch([artifact('one', { body: 'reviews' })])('reviwing', null)).toHaveLength(1)
+})
+
 describe('excerpt', () => {
   test('is cut at word boundaries', () => {
     const words = Array.from({ length: 60 }, (_, i) => `w${i}`).join(' ')
