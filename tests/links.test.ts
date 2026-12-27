@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatRoute, githubUrl, installCommands, parseRoute, type Route, suggestUrl } from '../src/links.ts'
+import { formatRoute, githubLink, githubUrl, installCommands, parseRoute, type Route, suggestUrl } from '../src/links.ts'
 import { loadFixture } from './fixture.ts'
 
 const fixture = loadFixture()
@@ -34,3 +34,12 @@ test('suggestion carries the query', () => {
   expect(url.origin + url.pathname).toBe('https://github.com/DanZhul/dev-digest-ai-marketplace/issues/new')
   expect(url.searchParams.get('title')).toBe('Suggestion: pdf & csv')
 })
+test.each([
+  ['plugins/a/README.md', 'docs/x.md', 'plugins/a/docs/x.md'],
+  ['plugins/a/README.md', './../b/y.md#part', 'plugins/b/y.md#part'],
+  ['plugins/a/README.md', '/LICENSE', 'LICENSE'],
+  ['README.md', 'docs/a%20b%231.md?plain=1', 'docs/a%20b%231.md?plain=1'],
+  ['README.md', '100%.md', '100%25.md'],
+  ['README.md', '../../../../other/repo', 'other/repo'],
+])('in %s, the link %s opens %s', (file, link, expected) => expect(githubLink(fixture, file, link))
+  .toBe(`https://github.com/acme/tools/blob/0123456789abcdef0123456789abcdef01234567/${expected}`))

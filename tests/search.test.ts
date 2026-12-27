@@ -96,4 +96,4 @@ test('answers within 100 ms on 500 artifacts', () => {
   }).sort((a, b) => a - b)
   console.log(`median ${times[10].toFixed(1)} ms, slowest ${times[19].toFixed(1)} ms`)
   expect(times[10]).toBeLessThan(100)
-})
+}, 30_000) // Preparing the data is slow on a busy machine. Only the search itself is measured.

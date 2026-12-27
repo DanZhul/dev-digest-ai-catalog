@@ -10,7 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'line',
   use: { baseURL: url, trace: 'retain-on-failure' },
-  webServer: { command: 'npx vite preview --port 4173 --strictPort', url, reuseExistingServer: false, timeout: 15_000 },
+  webServer: { command: 'npx vite preview --port 4173 --strictPort', url, reuseExistingServer: !process.env.CI, timeout: 15_000 },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
     { name: 'firefox', use: devices['Desktop Firefox'] },

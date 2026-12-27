@@ -5,6 +5,7 @@ import { loadCatalog } from '../github.ts'
 import { formatRoute, parseRoute, type Route } from '../links.ts'
 import { createSearch } from '../search.ts'
 import { clearToken, readToken, saveToken } from '../token.ts'
+import { ArtifactPage } from './Artifact.tsx'
 import { Connect } from './Connect.tsx'
 import { SearchPage } from './Search.tsx'
 
@@ -95,6 +96,7 @@ export function App() {
         {catalog && search && route.page === 'search' && (
           <SearchPage catalog={catalog} search={search} route={route} onChange={replaceRoute} />
         )}
+        {catalog && route.page === 'artifact' && <ArtifactPage key={route.id} catalog={catalog} id={route.id} />}
       </main>
       {catalog && (
         <footer>

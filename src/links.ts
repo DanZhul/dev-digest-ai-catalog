@@ -40,6 +40,19 @@ export function installCommands({ marketplace }: Catalog, { plugin }: Artifact):
 export const githubUrl = ({ marketplace, commit }: Catalog, path: string): string =>
   `https://github.com/${marketplace.repo}/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`
 
+/** Turns a relative link written in a repository file into a GitHub address. */
+export function githubLink(catalog: Catalog, file: string, link: string): string {
+  const [, target, suffix] = /^([^?#]*)(.*)$/s.exec(link)!
+  let decoded = target
+  try { decoded = decodeURIComponent(target) } catch { /* A literal percent sign. */ }
+  const parts = decoded.startsWith('/') ? [] : file.split('/').slice(0, -1)
+  for (const part of decoded.split('/')) {
+    if (part === '..') parts.pop()
+    else if (part && part !== '.') parts.push(part)
+  }
+  return githubUrl(catalog, parts.join('/')) + suffix
+}
+
 export function suggestUrl(query: string): string {
   const params = new URLSearchParams({
     title: `Suggestion: ${query}`,
