@@ -30,15 +30,28 @@ function errorText({ kind, retryAt }: LoadError): string {
 
 function useRoute(): [Route, (route: Route) => void] {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
+  const retry = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
-    const update = () => setRoute(parseRoute(location.hash))
+    const update = () => {
+      clearTimeout(retry.current)
+      setRoute(parseRoute(location.hash))
+    }
     addEventListener('hashchange', update)
     return () => removeEventListener('hashchange', update)
   }, [])
   /** Changes the address without a new step in the browser history. */
   const replace = (next: Route) => {
-    history.replaceState(null, '', formatRoute(next))
     setRoute(next)
+    writeAddress(next)
+  }
+  const writeAddress = (next: Route) => {
+    clearTimeout(retry.current)
+    try {
+      history.replaceState(null, '', formatRoute(next))
+    } catch {
+      // Safari allows 100 changes in 10 seconds and then throws.
+      retry.current = setTimeout(() => writeAddress(next), 1000)
+    }
   }
   return [route, replace]
 }

@@ -87,6 +87,48 @@ test('typing updates results and the address, and reload and Back restore them',
   await expect(cards(page).first()).toContainText('code-review')
 })
 
+test('search keeps working when the browser limits address changes', async ({ page }) => {
+  await connect(page)
+  // Safari throws after 100 changes in 10 seconds.
+  await page.evaluate(() => {
+    const original = history.replaceState
+    history.replaceState = () => { throw new DOMException('Too many calls', 'SecurityError') }
+    Object.assign(window, { allowChanges: () => { history.replaceState = original } })
+  })
+  await searchField(page).pressSequentially('review')
+  await expect(searchField(page)).toHaveValue('review')
+  await expect(cards(page).first()).toContainText('code-review')
+  await page.evaluate(() => (window as unknown as { allowChanges: () => void }).allowChanges())
+  await expect(page).toHaveURL(/#\/search\?q=review$/)
+})
+
+test('a delayed address change does not undo a later navigation', async ({ page }) => {
+  await connect(page)
+  await page.evaluate(() => {
+    const original = history.replaceState
+    history.replaceState = () => {
+      history.replaceState = original
+      throw new DOMException('Too many calls', 'SecurityError')
+    }
+  })
+  await searchField(page).fill('review')
+  await filter(page, 'Skills').click()
+  await page.waitForTimeout(1500)
+  await expect(page).toHaveURL(/#\/search\?q=review&type=skill$/)
+})
+
+test('without browser storage, the token works until the page is reloaded', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { get() { throw new DOMException('Denied', 'SecurityError') } })
+    }
+  })
+  await connect(page)
+  await expect(searchField(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Disconnect' }).click()
+  await expect(page.getByLabel('Paste the team token')).toBeVisible()
+})
+
 test('a Cyrillic query shows a reminder', async ({ page }) => {
   await connect(page)
   await searchField(page).fill('\u0441\u043a\u0456\u043b')
