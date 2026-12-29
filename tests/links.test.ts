@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatRoute, githubLink, githubUrl, installCommands, parseRoute, type Route, suggestUrl } from '../src/links.ts'
+import { autoUpdateSettings, formatRoute, githubLink, githubUrl, installCommands, parseRoute, type Route, suggestUrl } from '../src/links.ts'
 import { loadFixture } from './fixture.ts'
 
 const fixture = loadFixture()
@@ -27,6 +27,8 @@ test('an unsafe name gives no command', () => {
   expect(installCommands({ ...fixture, marketplace: { ...fixture.marketplace, name: '$(x)' } }, skill)).toBeNull()
   expect(installCommands({ ...fixture, marketplace: { ...fixture.marketplace, repo: 'a/b;c' } }, skill)).toBeNull()
 })
+test('the settings turn on automatic updates', () => expect(JSON.parse(autoUpdateSettings(fixture))).toEqual({
+  extraKnownMarketplaces: { 'acme-tools': { source: { source: 'github', repo: 'acme/tools' }, autoUpdate: true } } }))
 test('GitHub links point to the indexed commit', () => expect(githubUrl(fixture, 'docs/a b#1.md'))
   .toBe('https://github.com/acme/tools/blob/0123456789abcdef0123456789abcdef01234567/docs/a%20b%231.md'))
 test('suggestion carries the query', () => {

@@ -157,6 +157,16 @@ test('copies the install command of the whole plugin', async ({ page, context, b
   await expect(page.getByText('Run once')).toBeVisible()
 })
 
+test('explains how to turn on automatic updates', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await connect(page)
+  await expect(page.getByRole('heading', { name: 'Turn on automatic updates' })).toBeVisible()
+  await page.getByRole('button', { name: /^Copy settings/ }).click()
+  if (browserName === 'chromium') {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('"autoUpdate": true')
+  }
+})
+
 test('a document has no install button', async ({ page }) => {
   await connect(page, '#/search?type=document')
   await expect(cards(page)).toHaveCount(1)

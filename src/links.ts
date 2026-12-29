@@ -37,6 +37,13 @@ export function installCommands({ marketplace }: Catalog, { plugin }: Artifact):
   }
 }
 
+/** The part of ~/.claude/settings.json that turns on automatic updates for the marketplace. */
+export const autoUpdateSettings = ({ marketplace }: Catalog): string => JSON.stringify({
+  extraKnownMarketplaces: {
+    [marketplace.name]: { source: { source: 'github', repo: marketplace.repo }, autoUpdate: true },
+  },
+}, null, 2)
+
 export const githubUrl = ({ marketplace, commit }: Catalog, path: string): string =>
   `https://github.com/${marketplace.repo}/blob/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`
 
